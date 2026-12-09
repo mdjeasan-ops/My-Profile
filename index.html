@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Md. Sanim Shaharia</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f2f5f9; margin: 0; padding: 20px; color: #222; }
+    .card { max-width: 440px; margin: 30px auto; background: #fff; border-radius: 16px; padding: 28px; box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+    .center { text-align: center; }
+    .photo { width: 140px; height: 140px; border-radius: 50%; object-fit: cover; border: 4px solid #3b82f6; }
+    h1 { margin: 16px 0 4px; font-size: 24px; }
+    .sub { color: #666; margin: 0 0 12px; }
+    .section { margin-top: 20px; }
+    .section h2 { font-size: 16px; color: #3b82f6; border-bottom: 1px solid #e5e7eb; padding-bottom: 4px; }
+    .section p { margin: 6px 0; line-height: 1.5; }
+    .quote { background: #eff6ff; border-left: 4px solid #3b82f6; padding: 10px 14px; border-radius: 8px; font-style: italic; }
+    #lock input { width: 80%; padding: 10px; font-size: 16px; border: 1px solid #ccc; border-radius: 8px; }
+    #lock button { margin-top: 12px; padding: 10px 24px; font-size: 16px; border: none; border-radius: 8px; background: #3b82f6; color: #fff; cursor: pointer; }
+    #error { color: #dc2626; margin-top: 10px; min-height: 20px; }
+    #profile { display: none; }
+  </style>
+</head>
+<body>
+
+  <!-- Lock screen -->
+  <div class="card center" id="lock">
+    <h1>Private Profile</h1>
+    <p class="sub">Enter the password to view.</p>
+    <input type="password" id="pw" placeholder="Password">
+    <br>
+    <button onclick="unlock()">Open</button>
+    <div id="error"></div>
+  </div>
+
+  <!-- Profile (hidden until the password is correct) -->
+  <div class="card" id="profile">
+    <div class="center">
+      <img class="photo" src="photo123.png" alt="Photo of Md. Sanim Shaharia">
+      <h1>Md. Sanim Shaharia</h1>
+      <p class="sub">Jashore,Khulna, Bangladesh</p>
+    </div>
+
+    <div class="section">
+      <h2>Personal Information</h2>
+      <p><strong>Father's Name:</strong> Md. Khalilur Rahman</p>
+      <p><strong>Blood Group:</strong> B+</p>
+      <p><strong>Permanent Address:</strong> Village:Ichapur, Post Office:Balunda, Upazila:Sharsha, District:Jashore</p>
+    </div>
+
+    <div class="section">
+      <h2>Contact</h2>
+      <p><strong>Mobile:</strong> 01522119516 (Whatsapp)</p>
+      <p><strong>Email:</strong> md.sanimshahariajeasan@gmail.com</p>
+    </div>
+
+    <div class="section">
+      <h2>Education</h2>
+      <p><strong>HSC (Science Group),2026</strong><br>Government Sundarban Adarsha College, Khulna<br>GPA: 4.67</p>
+      <p><strong>SSC (Science Group), 2024</strong><br>Setai A C I United Secondary School,Jashore<br>GPA: 5.00</p>
+    </div>
+
+    <div class="section">
+      <h2>Favourite Quote</h2>
+      <p class="quote">"Indeed, with hardship comes ease." </p>
+    </div>
+  </div>
+
+  <script>
+    // Change this to your own strong password before uploading.
+    var PASSWORD = "@1122";
+
+    function unlock() {
+      var entered = document.getElementById("pw").value;
+      if (entered === PASSWORD) {
+        document.getElementById("lock").style.display = "none";
+        document.getElementById("profile").style.display = "block";
+      } else {
+        document.getElementById("error").textContent = "Wrong password. Try again.";
+      }
+    }
+  </script>
+</body>
+</html>
