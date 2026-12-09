@@ -4,96 +4,216 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Md. Sanim Shaharia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: Arial, sans-serif; background: #f2f5f9; margin: 0; padding: 20px; color: #222; }
-    .card { max-width: 440px; margin: 30px auto; background: #fff; border-radius: 16px; padding: 28px; box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
-    .center { text-align: center; }
-    .photo { width: 140px; height: 140px; border-radius: 50%; object-fit: cover; border: 4px solid #3b82f6; }
-    h1 { margin: 16px 0 4px; font-size: 24px; }
-    .sub { color: #666; margin: 0 0 12px; }
-    .section { margin-top: 20px; }
-    .section h2 { font-size: 16px; color: #3b82f6; border-bottom: 1px solid #e5e7eb; padding-bottom: 4px; }
-    .section p { margin: 6px 0; line-height: 1.5; }
-    .quote { background: #eff6ff; border-left: 4px solid #3b82f6; padding: 10px 14px; border-radius: 8px; font-style: italic; }
-    #lock input { width: 80%; padding: 10px; font-size: 16px; border: 1px solid #ccc; border-radius: 8px; }
-    #lock button { margin-top: 12px; padding: 10px 24px; font-size: 16px; border: none; border-radius: 8px; background: #3b82f6; color: #fff; cursor: pointer; }
-    #error { color: #dc2626; margin-top: 10px; min-height: 20px; }
-    #profile { display: none; }
+    :root {
+      --bg: #0b0a1f;
+      --violet: #7c5cff;
+      --pink: #ff5c8a;
+      --amber: #ffb347;
+      --text: #f4f3ff;
+      --muted: #a9a6d6;
+      --glass: rgba(255, 255, 255, 0.07);
+      --glass-line: rgba(255, 255, 255, 0.14);
+      --display: "Sora", "Segoe UI", system-ui, sans-serif;
+      --body: "DM Sans", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font-family: var(--body); line-height: 1.5; overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+    a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
+
+    .aurora { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+    .aurora i { position: absolute; border-radius: 50%; filter: blur(70px); animation: drift 18s ease-in-out infinite alternate; }
+    .aurora i:nth-child(1) { width: 340px; height: 340px; background: var(--violet); left: -120px; top: -80px; opacity: 0.6; }
+    .aurora i:nth-child(2) { width: 300px; height: 300px; background: var(--pink); right: -130px; top: 260px; opacity: 0.5; animation-duration: 22s; }
+    .aurora i:nth-child(3) { width: 280px; height: 280px; background: var(--amber); left: 15%; bottom: -150px; opacity: 0.32; animation-duration: 26s; }
+    @keyframes drift { to { transform: translate(40px, 60px) scale(1.15); } }
+
+    #lock { position: relative; z-index: 1; min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+    .lock-card { width: 100%; max-width: 380px; padding: 34px 26px 28px; border-radius: 26px; text-align: center; background: var(--glass); border: 1px solid var(--glass-line); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+    .lock-icon { width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, var(--violet), var(--pink)); box-shadow: 0 0 40px rgba(124, 92, 255, 0.55); }
+    .lock-icon svg { width: 28px; height: 28px; stroke: #ffffff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .lock-card h1 { font-family: var(--display); font-weight: 800; font-size: 26px; margin: 0 0 6px; }
+    .lock-card p { margin: 0 0 22px; color: var(--muted); }
+    .lock-card input { width: 100%; font: inherit; font-size: 17px; text-align: center; color: #ffffff; background: rgba(255, 255, 255, 0.08); border: 1px solid var(--glass-line); border-radius: 14px; padding: 14px; }
+    .lock-card input::placeholder { color: #8d8ac2; }
+    .lock-card button { width: 100%; margin-top: 14px; font: inherit; font-weight: 600; font-size: 16px; padding: 14px; border: none; border-radius: 14px; color: #ffffff; cursor: pointer; background: linear-gradient(135deg, var(--violet), var(--pink)); }
+    #error { min-height: 22px; margin-top: 12px; color: #ffb4c6; font-size: 14px; }
+
+    #profile { display: none; position: relative; z-index: 1; max-width: 480px; margin: 0 auto; padding: 40px 20px 130px; }
+
+    .hero { text-align: center; }
+    .ring { position: relative; width: 168px; height: 168px; margin: 0 auto 20px; padding: 4px; border-radius: 50%; box-shadow: 0 0 60px rgba(124, 92, 255, 0.5); }
+    .ring::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--violet), var(--pink), var(--amber), var(--violet)); animation: spin 7s linear infinite; }
+    .photo { position: relative; display: block; width: 160px; height: 160px; border-radius: 50%; object-fit: cover; border: 5px solid var(--bg); background: #241f55; }
+    #initials { position: relative; display: none; width: 160px; height: 160px; border-radius: 50%; border: 5px solid var(--bg); background: #241f55; font-family: var(--display); font-weight: 800; font-size: 50px; align-items: center; justify-content: center; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .hero h1 { font-family: var(--display); font-weight: 800; font-size: 32px; line-height: 1.1; margin: 0 0 6px; background: linear-gradient(90deg, #ffffff, #cfc6ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hero .place { margin: 0; color: var(--muted); }
+    .powered { margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.12); font-size: 13px; color: var(--muted); }
+
+    .tabs { display: flex; gap: 6px; padding: 5px; margin: 28px 0 16px; border-radius: 18px; background: var(--glass); border: 1px solid var(--glass-line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+    .tab { flex: 1; font: inherit; font-weight: 600; font-size: 14px; color: var(--muted); background: transparent; border: none; padding: 11px 4px; border-radius: 13px; cursor: pointer; }
+    .tab[aria-selected="true"] { color: #ffffff; background: linear-gradient(135deg, var(--violet), var(--pink)); }
+
+    .panel { display: none; }
+    .panel.on { display: block; animation: rise 0.45s ease both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .aurora i, .ring::before, .panel.on { animation: none; } }
+
+    .card { margin-bottom: 14px; padding: 6px 18px 8px; border-radius: 22px; background: var(--glass); border: 1px solid var(--glass-line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+    .card h2 { font-family: var(--display); font-weight: 700; font-size: 16px; margin: 16px 0 4px; }
+
+    .ledger { margin: 0; }
+    .ledger div { display: grid; grid-template-columns: 118px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+    .ledger div:last-child { border-bottom: none; }
+    .ledger dt { color: var(--muted); font-size: 14px; }
+    .ledger dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+    .ledger a { color: #ffffff; text-decoration: underline; text-decoration-color: var(--pink); text-underline-offset: 3px; }
+
+    .edu { padding: 18px; }
+    .edu .yr { display: inline-block; font-family: var(--display); font-weight: 700; font-size: 13px; padding: 4px 12px; border-radius: 999px; background: linear-gradient(135deg, var(--violet), var(--pink)); }
+    .edu h3 { font-family: var(--display); font-weight: 700; font-size: 19px; margin: 12px 0 2px; }
+    .edu p { margin: 0; color: var(--muted); }
+    .edu .gpa { display: inline-block; margin-top: 12px; font-weight: 600; padding: 6px 14px; border-radius: 12px; background: rgba(255, 179, 71, 0.14); color: var(--amber); }
+
+    .quote { margin: 0 0 14px; padding: 22px 20px; border-radius: 22px; border: 1.5px solid transparent; background: linear-gradient(var(--bg), var(--bg)) padding-box, linear-gradient(135deg, var(--violet), var(--pink), var(--amber)) border-box; }
+    .quote p { margin: 0; font-family: var(--display); font-weight: 700; font-size: 20px; line-height: 1.3; }
+    .quote cite { display: block; margin-top: 10px; font-style: normal; color: var(--muted); font-size: 14px; }
+
+    .dock { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 5; display: flex; gap: 6px; padding: 8px; border-radius: 24px; background: rgba(20, 18, 50, 0.72); border: 1px solid var(--glass-line); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5); }
+    .dock a { display: grid; justify-items: center; gap: 3px; width: 70px; padding: 9px 0 8px; border-radius: 16px; color: #ffffff; text-decoration: none; font-size: 12px; font-weight: 500; }
+    .dock a:hover { background: rgba(255, 255, 255, 0.12); }
+    .dock a.call { background: linear-gradient(135deg, var(--violet), var(--pink)); }
+    .dock svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   </style>
 </head>
 <body>
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 
-  <!-- Lock screen -->
-  <div class="card center" id="lock">
-    <h1>Private Profile</h1>
-    <p class="sub">Enter the password to view.</p>
-    <input type="password" id="pw" placeholder="Password">
-    <br>
-    <button onclick="unlock()">Open</button>
-    <div id="error"></div>
+  <div id="lock">
+    <div class="lock-card">
+      <div class="lock-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+      </div>
+      <h1>Private profile</h1>
+      <p>Enter the password to view.</p>
+      <input type="password" id="pw" placeholder="Password" aria-label="Password" autocomplete="off" onkeydown="if (event.key === 'Enter') unlock()">
+      <button onclick="unlock()">Open profile</button>
+      <div id="error" role="alert"></div>
+      <div class="powered">Powered by Jeasan</div>
+    </div>
   </div>
 
-  <!-- Profile (hidden until the password is correct) -->
-  <div class="card" id="profile">
-    <div class="center">
-      <img class="photo" src="photo123.png" alt="Photo of Md. Sanim Shaharia">
+  <main id="profile">
+    <header class="hero">
+      <div class="ring">
+        <img class="photo" src="photo123.png" alt="Photo of Md. Sanim Shaharia" onerror="this.style.display='none'; document.getElementById('initials').style.display='flex';">
+        <div id="initials">SS</div>
+      </div>
       <h1>Md. Sanim Shaharia</h1>
-      <p class="sub">Jashore,Khulna, Bangladesh</p>
+      <p class="place">Jashore, Khulna, Bangladesh</p>
+    </header>
+
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-panel="p-about">About</button>
+      <button class="tab" role="tab" aria-selected="false" data-panel="p-edu">Education</button>
+      <button class="tab" role="tab" aria-selected="false" data-panel="p-family">Family</button>
+      <button class="tab" role="tab" aria-selected="false" data-panel="p-contact">Contact</button>
     </div>
 
-    <div class="section">
-      <h2>Personal Information</h2>
-      <p><strong>Name:</strong> Md.Sanim Shaharia (Jeasan)</p>
-      <p><strong>Date of Birth:</strong> 26/10/2008</p>
-      <p><strong>Height:</strong> 5 feet 11 inches</p>
-      <p><strong>Complexion:</strong> Fair-skinned</p>
-      <p><strong>Blood Group:</strong> B+ </p>
-      <p><strong>Religion:</strong> Islam </p>
-      <p><strong>Marital Status:</strong> Unmarried </p>
-      <p><strong>Nationality:</strong> Bangladeshi </p> </div>
-       
+    <section class="panel on" id="p-about" role="tabpanel">
+      <div class="card">
+        <h2>Personal information</h2>
+        <dl class="ledger">
+          <div><dt>Name</dt><dd>Md. Sanim Shaharia (Jeasan)</dd></div>
+          <div><dt>Date of birth</dt><dd>26/10/2008</dd></div>
+          <div><dt>Height</dt><dd>5 feet 11 inches</dd></div>
+          <div><dt>Complexion</dt><dd>Fair-skinned</dd></div>
+          <div><dt>Blood group</dt><dd>B+</dd></div>
+          <div><dt>Religion</dt><dd>Islam</dd></div>
+          <div><dt>Marital status</dt><dd>Unmarried</dd></div>
+          <div><dt>Nationality</dt><dd>Bangladeshi</dd></div>
+        </dl>
+      </div>
+      <figure class="quote">
+        <p>&ldquo;Where there is no hard work, there is no success.&rdquo;</p>
+        <cite>William Langland</cite>
+      </figure>
+    </section>
 
-    <div class="section">
-      <h2>Education Qualifications</h2>
-      <p><strong>SSC (Science Group), 2024</strong><br>Setai A C I United Secondary School,Jashore<br>GPA: 5.00</p>
-      <p><strong>HSC (Science Group),2026</strong><br>Government Sundarban Adarsha College, Khulna<br>GPA: 4.67</p>
-       </div>
-       
-    <div class="section">
-      <h2>Family Information</h2>
-      <p><strong> Father's Name:</strong> Md.Khalilur Rahman </p>
-      <p><strong>Occupation:</strong> Farmer</p>
-      <p><strong>Mobile Number:</strong> 01773860581</p>
-      <p><strong>Mother's Name:</strong> Mst.Rehena Khatun</p>
-      <p><strong>Occupation:</strong> Housewife</p>
-      <p><strong>Siblings:</strong> One sister </p>
-      <p><strong>Family Status:</strong> Middle class</p></div>
+    <section class="panel" id="p-edu" role="tabpanel">
+      <div class="card edu">
+        <span class="yr">2026</span>
+        <h3>HSC, Science group</h3>
+        <p>Government Sundarban Adarsha College, Khulna</p>
+        <span class="gpa">GPA: 4.67</span>
+      </div>
+      <div class="card edu">
+        <span class="yr">2024</span>
+        <h3>SSC, Science group</h3>
+        <p>Setai A C I United Secondary School, Jashore</p>
+        <span class="gpa">GPA: 5.00</span>
+      </div>
+    </section>
 
-    
-    <div class="section">
-      <h2>Address</h2>
-      <p><strong>Present Address:</strong> Toothpara Sentral Road,Khulna</p>
-      <p><strong>Permanent Address:</strong> Village:Ichapur,Post Office:Balunda,Upazila:Sharsha, District:Jashore</p></div>
-      
+    <section class="panel" id="p-family" role="tabpanel">
+      <div class="card">
+        <h2>Family information</h2>
+        <dl class="ledger">
+          <div><dt>Father's name</dt><dd>Md. Khalilur Rahman</dd></div>
+          <div><dt>Father's occupation</dt><dd>Farmer</dd></div>
+          <div><dt>Father's mobile</dt><dd>01773860581</dd></div>
+          <div><dt>Mother's name</dt><dd>Mst. Rehena Khatun</dd></div>
+          <div><dt>Mother's occupation</dt><dd>Housewife</dd></div>
+          <div><dt>Siblings</dt><dd>One sister</dd></div>
+          <div><dt>Family status</dt><dd>Middle class</dd></div>
+        </dl>
+      </div>
+    </section>
 
-   
-    <div class="section">
-      <h2>Contact</h2>
-      <p><strong>Mobile:</strong> <a href="tel:+8801522119516">01522119516</a></p>
-      <p><strong>Facebook:</strong> <a href="https://www.facebook.com/sanim.shshria" target="_blank">facebook.com/sanim.shshria</a></p>
-            <p><strong>WhatsApp:</strong> <a href="https://wa.me/8801522119516" target="_blank">Message me on WhatsApp</a></p>
-          <p><strong>Email:</strong> <a href="mailto:md.sanimshahariajeasan@gmail.com">md.sanimshahariajeasan@gmail.com</a></p>
-    </div>
+    <section class="panel" id="p-contact" role="tabpanel">
+      <div class="card">
+        <h2>Contact</h2>
+        <dl class="ledger">
+          <div><dt>Mobile</dt><dd><a href="tel:+8801522119516">01522119516</a></dd></div>
+          <div><dt>Email</dt><dd><a href="mailto:md.sanimshahariajeasan@gmail.com">md.sanimshahariajeasan@gmail.com</a></dd></div>
+          <div><dt>Facebook</dt><dd><a href="https://www.facebook.com/sanim.shshria" target="_blank" rel="noopener">Open Facebook profile</a></dd></div>
+        </dl>
+      </div>
+      <div class="card">
+        <h2>Address</h2>
+        <dl class="ledger">
+          <div><dt>Present</dt><dd>Toothpara Sentral Road, Khulna</dd></div>
+          <div><dt>Permanent</dt><dd>Village: Ichapur, Post Office: Balunda, Upazila: Sharsha, District: Jashore</dd></div>
+        </dl>
+      </div>
+    </section>
 
-    <div class="section">
-      <h2>Favourite Quote</h2>
-      <p class="quote">"“Where there is no hard work, there is no success.”
-                           —William Langland." </p>
-    </div>
-  </div>
+    <nav class="dock" aria-label="Quick contact">
+      <a class="call" href="tel:+8801522119516">
+        <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+        Call
+      </a>
+      <a href="https://wa.me/8801522119516" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+        WhatsApp
+      </a>
+      <a href="mailto:md.sanimshahariajeasan@gmail.com">
+        <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+        Email
+      </a>
+      <a href="https://www.facebook.com/sanim.shshria" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
+        Facebook
+      </a>
+    </nav>
+  </main>
 
   <script>
-    // Change this to your own strong password before uploading.
     var PASSWORD = "@1122#";
 
     function unlock() {
@@ -101,9 +221,24 @@
       if (entered === PASSWORD) {
         document.getElementById("lock").style.display = "none";
         document.getElementById("profile").style.display = "block";
+        window.scrollTo(0, 0);
       } else {
         document.getElementById("error").textContent = "Wrong password. Try again.";
       }
+    }
+
+    var tabs = document.querySelectorAll(".tab");
+    var panels = document.querySelectorAll(".panel");
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].addEventListener("click", function () {
+        var target = this.getAttribute("data-panel");
+        for (var j = 0; j < tabs.length; j++) {
+          tabs[j].setAttribute("aria-selected", tabs[j] === this ? "true" : "false");
+        }
+        for (var k = 0; k < panels.length; k++) {
+          panels[k].classList.toggle("on", panels[k].id === target);
+        }
+      });
     }
   </script>
 </body>
