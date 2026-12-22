@@ -36,12 +36,14 @@
     .lock-icon { width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, var(--violet), var(--pink)); box-shadow: 0 0 40px rgba(124, 92, 255, 0.55); }
     .lock-icon svg { width: 28px; height: 28px; stroke: #ffffff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .lock-card h1 { font-family: var(--display); font-weight: 800; font-size: 26px; margin: 0 0 6px; }
-    .lock-card p { margin: 0 0 22px; color: var(--muted); }
+    .lock-card p { margin: 0 0 12px; color: var(--muted); }
+    .wait-note { margin: 0 0 16px; padding: 9px 12px; border-radius: 12px; font-size: 13px; color: #ffd6e8; background: rgba(255, 92, 138, 0.14); border: 1px solid rgba(255, 92, 138, 0.35); }
     .lock-card input { width: 100%; font: inherit; font-size: 17px; text-align: center; color: #ffffff; background: rgba(255, 255, 255, 0.08); border: 1px solid var(--glass-line); border-radius: 14px; padding: 14px; }
     .lock-card input::placeholder { color: #8d8ac2; }
     .lock-card button { width: 100%; margin-top: 14px; font: inherit; font-weight: 600; font-size: 16px; padding: 14px; border: none; border-radius: 14px; color: #ffffff; cursor: pointer; background: linear-gradient(135deg, var(--violet), var(--pink)); }
     .lock-card button:disabled { opacity: 0.65; cursor: not-allowed; }
     #status { min-height: 22px; margin-top: 12px; color: var(--muted); font-size: 14px; }
+    .countdown-pill { display: none; margin: 8px auto 0; width: fit-content; padding: 5px 14px; border-radius: 999px; font-family: var(--display); font-weight: 700; font-size: 14px; color: #ffffff; background: rgba(255, 255, 255, 0.12); border: 1px solid var(--glass-line); }
     #error { min-height: 22px; margin-top: 6px; color: #ffb4c6; font-size: 14px; }
 
     #profile { display: none; position: relative; z-index: 1; max-width: 480px; margin: 0 auto; padding: 40px 20px 130px; }
@@ -103,9 +105,11 @@
       </div>
       <h1>Private profile</h1>
       <p>Enter your name to request access.</p>
+      <div class="wait-note">Note: Please wait up to 1 minute (60s) for Telegram approval.</div>
       <input type="text" id="visitorName" placeholder="Your name" aria-label="Your name" autocomplete="name" onkeydown="if (event.key === 'Enter') requestAccess()">
       <button id="reqBtn" onclick="requestAccess()">Request access</button>
       <div id="status" role="status"></div>
+      <div id="countdownPill" class="countdown-pill" aria-live="polite">60s</div>
       <div id="error" role="alert"></div>
       <div class="powered">Powered by Jeasan</div>
     </div>
@@ -218,13 +222,53 @@
 
   <script>
     var WORKER_URL = "https://sanim-profile.md-sanimshahariajeasan.workers.dev";
-    var pollTimer = null;
+    var APPROVAL_SECONDS = 60;
+    var POLL_INTERVAL_MS = 1500;
+    var REQUEST_TIMEOUT_MS = 4000;
+
+    var pollController = null;
+    var countdownTimer = null;
+
+    function stopTimers() {
+      if (countdownTimer) {
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+      }
+      if (pollController) {
+        pollController.abort();
+        pollController = null;
+      }
+      document.getElementById("countdownPill").style.display = "none";
+    }
 
     function openProfile() {
-      if (pollTimer) clearInterval(pollTimer);
+      stopTimers();
       document.getElementById("lock").style.display = "none";
       document.getElementById("profile").style.display = "block";
       window.scrollTo(0, 0);
+    }
+
+    function startCountdown(seconds, onExpire) {
+      var pill = document.getElementById("countdownPill");
+      var statusEl = document.getElementById("status");
+      var remaining = seconds;
+
+      if (countdownTimer) clearInterval(countdownTimer);
+      pill.style.display = "inline-block";
+      pill.textContent = remaining + "s";
+      statusEl.textContent = "Waiting for approval on Telegram (" + remaining + "s left)...";
+
+      countdownTimer = setInterval(function () {
+        remaining -= 1;
+        if (remaining >= 1) {
+          pill.textContent = remaining + "s";
+          statusEl.textContent = "Waiting for approval on Telegram (" + remaining + "s left)...";
+        } else {
+          pill.textContent = "1s";
+          stopTimers();
+          if (onExpire) onExpire();
+        }
+      }, 1000);
     }
 
     async function requestAccess() {
@@ -240,6 +284,7 @@
         return;
       }
 
+      stopTimers();
       btn.disabled = true;
       statusEl.textContent = "Sending request to Telegram...";
 
@@ -247,49 +292,82 @@
         var res = await fetch(WORKER_URL + "/request-access", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          cache: "no-store",
           body: JSON.stringify({ name: name })
         });
         var data = await res.json();
-        if (!data.ok || !data.requestId) {
+        var requestId = data.requestId || data.request_id || data.id;
+        if (!res.ok || data.ok === false || !requestId) {
           throw new Error(data.error || "Request failed");
         }
 
-        statusEl.textContent = "Waiting for approval on Telegram...";
-        startPolling(data.requestId);
+        pollController = new AbortController();
+        startCountdown(APPROVAL_SECONDS, function () {
+          btn.disabled = false;
+          statusEl.textContent = "";
+          errorEl.textContent = "60s wait finished. Request expired — try again.";
+        });
+        pollUntilApproved(requestId, pollController);
       } catch (err) {
+        stopTimers();
         btn.disabled = false;
         statusEl.textContent = "";
         errorEl.textContent = "Could not send request. Check Worker URL.";
       }
     }
 
-    function startPolling(requestId) {
-      if (pollTimer) clearInterval(pollTimer);
+    async function pollUntilApproved(requestId, controller) {
       var statusEl = document.getElementById("status");
       var errorEl = document.getElementById("error");
       var btn = document.getElementById("reqBtn");
+      var deadline = Date.now() + APPROVAL_SECONDS * 1000;
 
-      pollTimer = setInterval(async function () {
+      while (!controller.signal.aborted && Date.now() < deadline) {
+        var reqCtrl = new AbortController();
+        var timeoutId = setTimeout(function () { reqCtrl.abort(); }, REQUEST_TIMEOUT_MS);
+        var onParentAbort = function () { reqCtrl.abort(); };
+        controller.signal.addEventListener("abort", onParentAbort, { once: true });
+
         try {
-          var res = await fetch(WORKER_URL + "/check-status?requestId=" + encodeURIComponent(requestId));
-          var data = await res.json();
-
-          if (data.status === "approved") {
-            openProfile();
-          } else if (data.status === "rejected") {
-            clearInterval(pollTimer);
-            btn.disabled = false;
-            statusEl.textContent = "";
-            errorEl.textContent = "Access request was rejected.";
-          } else if (data.status === "expired") {
-            clearInterval(pollTimer);
-            btn.disabled = false;
-            statusEl.textContent = "";
-            errorEl.textContent = "Request expired. Try again.";
+          var url = WORKER_URL + "/check-status?requestId=" + encodeURIComponent(requestId) + "&_=" + Date.now();
+          var res = await fetch(url, { cache: "no-store", signal: reqCtrl.signal });
+          if (res.ok) {
+            var data = await res.json();
+            if (data.status === "approved" || data.approved === true) {
+              clearTimeout(timeoutId);
+              controller.signal.removeEventListener("abort", onParentAbort);
+              openProfile();
+              return;
+            }
+            if (data.status === "rejected") {
+              clearTimeout(timeoutId);
+              controller.signal.removeEventListener("abort", onParentAbort);
+              stopTimers();
+              btn.disabled = false;
+              statusEl.textContent = "";
+              errorEl.textContent = "Access request was rejected.";
+              return;
+            }
+            if (data.status === "expired") {
+              clearTimeout(timeoutId);
+              controller.signal.removeEventListener("abort", onParentAbort);
+              stopTimers();
+              btn.disabled = false;
+              statusEl.textContent = "";
+              errorEl.textContent = "Request expired. Try again.";
+              return;
+            }
           }
         } catch (err) {
+        } finally {
+          clearTimeout(timeoutId);
+          controller.signal.removeEventListener("abort", onParentAbort);
         }
-      }, 2500);
+
+        var waitMs = Math.min(POLL_INTERVAL_MS, Math.max(0, deadline - Date.now()));
+        if (waitMs === 0) break;
+        await new Promise(function (resolve) { setTimeout(resolve, waitMs); });
+      }
     }
 
     var tabs = document.querySelectorAll(".tab");
