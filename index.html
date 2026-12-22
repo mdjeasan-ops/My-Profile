@@ -20,7 +20,7 @@
       --display: "Sora", "Segoe UI", system-ui, sans-serif;
       --body: "DM Sans", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
     }
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font-family: var(--body); line-height: 1.5; overflow-x: hidden; -webkit-text-size-adjust: 100%; }
     a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
 
@@ -40,7 +40,9 @@
     .lock-card input { width: 100%; font: inherit; font-size: 17px; text-align: center; color: #ffffff; background: rgba(255, 255, 255, 0.08); border: 1px solid var(--glass-line); border-radius: 14px; padding: 14px; }
     .lock-card input::placeholder { color: #8d8ac2; }
     .lock-card button { width: 100%; margin-top: 14px; font: inherit; font-weight: 600; font-size: 16px; padding: 14px; border: none; border-radius: 14px; color: #ffffff; cursor: pointer; background: linear-gradient(135deg, var(--violet), var(--pink)); }
-    #error { min-height: 22px; margin-top: 12px; color: #ffb4c6; font-size: 14px; }
+    .lock-card button:disabled { opacity: 0.65; cursor: not-allowed; }
+    #status { min-height: 22px; margin-top: 12px; color: var(--muted); font-size: 14px; }
+    #error { min-height: 22px; margin-top: 6px; color: #ffb4c6; font-size: 14px; }
 
     #profile { display: none; position: relative; z-index: 1; max-width: 480px; margin: 0 auto; padding: 40px 20px 130px; }
 
@@ -100,9 +102,10 @@
         <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
       </div>
       <h1>Private profile</h1>
-      <p>Enter the password to view.</p>
-      <input type="password" id="pw" placeholder="Password" aria-label="Password" autocomplete="off" onkeydown="if (event.key === 'Enter') unlock()">
-      <button onclick="unlock()">Open profile</button>
+      <p>Enter your name to request access.</p>
+      <input type="text" id="visitorName" placeholder="Your name" aria-label="Your name" autocomplete="name" onkeydown="if (event.key === 'Enter') requestAccess()">
+      <button id="reqBtn" onclick="requestAccess()">Request access</button>
+      <div id="status" role="status"></div>
       <div id="error" role="alert"></div>
       <div class="powered">Powered by Jeasan</div>
     </div>
@@ -214,17 +217,79 @@
   </main>
 
   <script>
-    var PASSWORD = "@1122#";
+    var WORKER_URL = "https://sanim-profile.md-sanimshahariajeasan.workers.dev";
+    var pollTimer = null;
 
-    function unlock() {
-      var entered = document.getElementById("pw").value;
-      if (entered === PASSWORD) {
-        document.getElementById("lock").style.display = "none";
-        document.getElementById("profile").style.display = "block";
-        window.scrollTo(0, 0);
-      } else {
-        document.getElementById("error").textContent = "Wrong password. Try again.";
+    function openProfile() {
+      if (pollTimer) clearInterval(pollTimer);
+      document.getElementById("lock").style.display = "none";
+      document.getElementById("profile").style.display = "block";
+      window.scrollTo(0, 0);
+    }
+
+    async function requestAccess() {
+      var nameInput = document.getElementById("visitorName");
+      var btn = document.getElementById("reqBtn");
+      var statusEl = document.getElementById("status");
+      var errorEl = document.getElementById("error");
+      var name = nameInput.value.trim();
+
+      errorEl.textContent = "";
+      if (!name) {
+        errorEl.textContent = "Please enter your name.";
+        return;
       }
+
+      btn.disabled = true;
+      statusEl.textContent = "Sending request to Telegram...";
+
+      try {
+        var res = await fetch(WORKER_URL + "/request-access", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: name })
+        });
+        var data = await res.json();
+        if (!data.ok || !data.requestId) {
+          throw new Error(data.error || "Request failed");
+        }
+
+        statusEl.textContent = "Waiting for approval on Telegram...";
+        startPolling(data.requestId);
+      } catch (err) {
+        btn.disabled = false;
+        statusEl.textContent = "";
+        errorEl.textContent = "Could not send request. Check Worker URL.";
+      }
+    }
+
+    function startPolling(requestId) {
+      if (pollTimer) clearInterval(pollTimer);
+      var statusEl = document.getElementById("status");
+      var errorEl = document.getElementById("error");
+      var btn = document.getElementById("reqBtn");
+
+      pollTimer = setInterval(async function () {
+        try {
+          var res = await fetch(WORKER_URL + "/check-status?requestId=" + encodeURIComponent(requestId));
+          var data = await res.json();
+
+          if (data.status === "approved") {
+            openProfile();
+          } else if (data.status === "rejected") {
+            clearInterval(pollTimer);
+            btn.disabled = false;
+            statusEl.textContent = "";
+            errorEl.textContent = "Access request was rejected.";
+          } else if (data.status === "expired") {
+            clearInterval(pollTimer);
+            btn.disabled = false;
+            statusEl.textContent = "";
+            errorEl.textContent = "Request expired. Try again.";
+          }
+        } catch (err) {
+        }
+      }, 2500);
     }
 
     var tabs = document.querySelectorAll(".tab");
