@@ -89,6 +89,18 @@
       text-align: center;
     }
 
+    .timer-pill {
+      display: none;
+      margin: 10px auto 0;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--border);
+      width: fit-content;
+    }
+
     .profile { display: none; }
     .header { text-align: center; margin-bottom: 18px; }
 
@@ -162,6 +174,7 @@
       <input id="visitor-name" type="text" placeholder="Your name (e.g. sumon)" autocomplete="off" />
       <button id="request-btn" type="button">Request access</button>
       <div id="status-msg" class="status"></div>
+      <div id="countdown-pill" class="timer-pill">01:00</div>
     </div>
 
     <div id="profile-screen" class="profile">
@@ -187,15 +200,18 @@
     const WORKER_BASE = "https://sanim-profile.md-sanimshahariajeasan.workers.dev";
     const POLL_INTERVAL_MS = 1500;
     const REQUEST_TIMEOUT_MS = 4000;
+    const APPROVAL_WINDOW_SECONDS = 60;
 
     const lockScreen = document.getElementById("lock-screen");
     const profileScreen = document.getElementById("profile-screen");
     const visitorInput = document.getElementById("visitor-name");
     const requestBtn = document.getElementById("request-btn");
     const statusMsg = document.getElementById("status-msg");
+    const countdownPill = document.getElementById("countdown-pill");
     const tabPanel = document.getElementById("tab-panel");
 
     let activePollController = null;
+    let countdownInterval = null;
     let clockTimer = null;
 
     const PROFILE_DATA = {
@@ -216,6 +232,39 @@
         ["Email", "Update email"]
       ]
     };
+
+    function formatCountdown(secondsLeft) {
+      const safe = Math.max(0, secondsLeft);
+      const mins = String(Math.floor(safe / 60)).padStart(2, "0");
+      const secs = String(safe % 60).padStart(2, "0");
+      return `${mins}:${secs}`;
+    }
+
+    function stopCountdown(hidePill = true) {
+      if (countdownInterval) {
+        clearInterval(countdownInterval);
+        countdownInterval = null;
+      }
+      if (hidePill) {
+        countdownPill.style.display = "none";
+      }
+    }
+
+    function startCountdown(seconds, onExpire) {
+      stopCountdown(false);
+      let remaining = seconds;
+      countdownPill.style.display = "inline-block";
+      countdownPill.textContent = formatCountdown(remaining);
+
+      countdownInterval = setInterval(() => {
+        remaining -= 1;
+        countdownPill.textContent = formatCountdown(remaining);
+        if (remaining <= 0) {
+          stopCountdown(true);
+          if (onExpire) onExpire();
+        }
+      }, 1000);
+    }
 
     function renderTab(tabName) {
       document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -244,6 +293,7 @@
     }
 
     function showProfile() {
+      stopCountdown(true);
       lockScreen.style.display = "none";
       profileScreen.style.display = "block";
       renderTab("about");
@@ -254,14 +304,16 @@
     }
 
     function showRejected() {
+      stopCountdown(true);
       requestBtn.disabled = false;
       statusMsg.textContent = "Access request was rejected.";
     }
 
     async function pollUntilApproved(requestId, controller) {
+      const deadline = Date.now() + APPROVAL_WINDOW_SECONDS * 1000;
       let attempts = 0;
 
-      while (!controller.signal.aborted) {
+      while (!controller.signal.aborted && Date.now() < deadline) {
         attempts += 1;
         const reqController = new AbortController();
         const timeoutId = setTimeout(() => reqController.abort(), REQUEST_TIMEOUT_MS);
@@ -299,7 +351,15 @@
         }
 
         statusMsg.textContent = `Waiting for Telegram approval... (${attempts})`;
-        await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS));
+        const waitTime = Math.min(POLL_INTERVAL_MS, Math.max(0, deadline - Date.now()));
+        if (waitTime === 0) break;
+        await new Promise((resolve) => setTimeout(resolve, waitTime));
+      }
+
+      if (!controller.signal.aborted) {
+        stopCountdown(true);
+        requestBtn.disabled = false;
+        statusMsg.textContent = "1 minute timed out. Please request access again.";
       }
     }
 
@@ -314,6 +374,7 @@
         activePollController.abort();
       }
       activePollController = new AbortController();
+      stopCountdown(true);
 
       requestBtn.disabled = true;
       statusMsg.textContent = "Sending request to Telegram...";
@@ -327,13 +388,21 @@
         });
 
         const data = await res.json();
-        if (!res.ok || !data.requestId) {
+        const requestId = data.requestId || data.request_id || data.id;
+        if (!res.ok || !requestId) {
           throw new Error(data.error || "Could not send request.");
         }
 
         statusMsg.textContent = "Request sent. Waiting for Telegram approval...";
-        pollUntilApproved(data.requestId, activePollController);
+        startCountdown(APPROVAL_WINDOW_SECONDS, () => {
+          if (activePollController) activePollController.abort();
+          requestBtn.disabled = false;
+          statusMsg.textContent = "1 minute timed out. Please request access again.";
+        });
+
+        pollUntilApproved(requestId, activePollController);
       } catch (err) {
+        stopCountdown(true);
         requestBtn.disabled = false;
         statusMsg.textContent = err.message || "Could not send request. Check Worker.";
       }
