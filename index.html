@@ -133,11 +133,13 @@
   <script>
     var WORKER_URL = "https://sanim-profile.md-sanimshahariajeasan.workers.dev";
     var APPROVAL_SECONDS = 60;
+    var SESSION_SECONDS = 60;
     var POLL_INTERVAL_MS = 1500;
     var REQUEST_TIMEOUT_MS = 4000;
 
     var pollController = null;
     var countdownTimer = null;
+    var sessionTimer = null;
 
     function stopTimers() {
       if (countdownTimer) {
@@ -155,6 +157,27 @@
       stopTimers();
       document.getElementById("lock").style.display = "none";
       document.getElementById("profile").style.display = "block";
+      window.scrollTo(0, 0);
+      startSession();
+    }
+
+    function startSession() {
+      if (sessionTimer) clearTimeout(sessionTimer);
+      sessionTimer = setTimeout(closeProfile, SESSION_SECONDS * 1000);
+    }
+
+    function closeProfile() {
+      if (sessionTimer) {
+        clearTimeout(sessionTimer);
+        sessionTimer = null;
+      }
+      document.getElementById("profileBody").innerHTML = "";
+      document.getElementById("profile").style.display = "none";
+      document.getElementById("lock").style.display = "";
+      document.getElementById("visitorName").value = "";
+      document.getElementById("reqBtn").disabled = false;
+      document.getElementById("status").textContent = "";
+      document.getElementById("error").textContent = "Your 60s session has ended. Please request access again.";
       window.scrollTo(0, 0);
     }
 
