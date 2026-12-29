@@ -33,7 +33,8 @@
 
     #lock { position: relative; z-index: 1; min-height: 100vh; display: grid; place-items: center; padding: 24px; }
     .lock-card { width: 100%; max-width: 380px; padding: 34px 26px 28px; border-radius: 26px; text-align: center; background: var(--glass); border: 1px solid var(--glass-line); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
-    .lock-icon { width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, var(--violet), var(--pink)); box-shadow: 0 0 40px rgba(124, 92, 255, 0.55); }
+    .lock-icon { width: 104px; height: 104px; margin: 0 auto 16px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; padding: 3px; background: linear-gradient(135deg, var(--violet), var(--pink)); box-shadow: 0 0 40px rgba(124, 92, 255, 0.55); }
+    .lock-icon img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; border: 3px solid var(--bg); }
     .lock-icon svg { width: 28px; height: 28px; stroke: #ffffff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .lock-card h1 { font-family: var(--display); font-weight: 800; font-size: 26px; margin: 0 0 6px; }
     .lock-card p { margin: 0 0 12px; color: var(--muted); }
@@ -100,8 +101,9 @@
 
   <div id="lock">
     <div class="lock-card">
-      <div class="lock-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+      <div class="lock-icon">
+        <img src="lock-photo.png" alt="Md. Sanim Shaharia" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+        <svg viewBox="0 0 24 24" style="display:none" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
       </div>
       <h1>Private profile</h1>
       <p>Enter your name to request access.</p>
