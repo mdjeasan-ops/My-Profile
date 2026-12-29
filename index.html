@@ -140,6 +140,7 @@
     var pollController = null;
     var countdownTimer = null;
     var sessionTimer = null;
+    var sessionDeadline = 0;
 
     function stopTimers() {
       if (countdownTimer) {
@@ -162,15 +163,27 @@
     }
 
     function startSession() {
-      if (sessionTimer) clearTimeout(sessionTimer);
-      sessionTimer = setTimeout(closeProfile, SESSION_SECONDS * 1000);
+      sessionDeadline = Date.now() + SESSION_SECONDS * 1000;
+      if (sessionTimer) clearInterval(sessionTimer);
+      sessionTimer = setInterval(checkSession, 1000);
     }
+
+    // সময় শেষ হয়েছে কিনা দেখা। ফোনে স্ক্রিন বন্ধ থাকলেও ফিরে আসামাত্র এটা চলে
+    function checkSession() {
+      if (sessionDeadline && Date.now() >= sessionDeadline) {
+        closeProfile();
+      }
+    }
+    document.addEventListener("visibilitychange", checkSession);
+    window.addEventListener("focus", checkSession);
+    window.addEventListener("pageshow", checkSession);
 
     function closeProfile() {
       if (sessionTimer) {
-        clearTimeout(sessionTimer);
+        clearInterval(sessionTimer);
         sessionTimer = null;
       }
+      sessionDeadline = 0;
       document.getElementById("profileBody").innerHTML = "";
       document.getElementById("profile").style.display = "none";
       document.getElementById("lock").style.display = "";
